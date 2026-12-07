@@ -97,7 +97,8 @@ def _create_dataset_record(
         source=source,
         source_url=source_url,
         created_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc)
+        updated_at=datetime.now(timezone.utc),
+        last_accessed_at=datetime.now(timezone.utc)
     )
     db.add(dataset)
 
@@ -319,9 +320,22 @@ def list_datasets(
             source=d.source or "local",
             source_url=d.source_url,
             created_at=d.created_at,
-            updated_at=d.updated_at
+            updated_at=d.updated_at,
+            retention_reminded_at=d.retention_reminded_at
         ))
     return results
+
+@router.post("/{dataset_id}/keep")
+def keep_dataset(
+    dataset_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    dataset = get_user_dataset(dataset_id, db, current_user)
+    dataset.last_accessed_at = datetime.now(timezone.utc)
+    dataset.retention_reminded_at = None
+    db.commit()
+    return {"message": "Dataset will remain saved."}
 
 @router.get("/{dataset_id}", response_model=DatasetOut)
 def get_dataset(

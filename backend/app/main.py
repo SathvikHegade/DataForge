@@ -21,6 +21,13 @@ def _ensure_schema_columns():
                     conn.execute(text("ALTER TABLE datasets ADD COLUMN source VARCHAR(32) DEFAULT 'local'"))
                 if "source_url" not in existing_cols:
                     conn.execute(text("ALTER TABLE datasets ADD COLUMN source_url VARCHAR(512)"))
+                if "last_accessed_at" not in existing_cols:
+                    conn.execute(text("ALTER TABLE datasets ADD COLUMN last_accessed_at DATETIME"))
+                    conn.execute(text("UPDATE datasets SET last_accessed_at = updated_at WHERE last_accessed_at IS NULL"))
+                if "retention_reminded_at" not in existing_cols:
+                    conn.execute(text("ALTER TABLE datasets ADD COLUMN retention_reminded_at DATETIME"))
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_datasets_last_accessed_at ON datasets (last_accessed_at)"))
+                conn.execute(text("UPDATE datasets SET last_accessed_at = updated_at WHERE last_accessed_at IS NULL"))
     except Exception:
         pass
 

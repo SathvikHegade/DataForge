@@ -202,10 +202,13 @@ Copy `.env.example` to `.env` and review the values before running the stack. Th
 | Database | `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
 | Jobs | `REDIS_URL` |
 | Object storage | `STORAGE_BACKEND`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`, `S3_SECURE`, `LOCAL_STORAGE_DIR` |
-| CORS and frontend | `CORS_ORIGINS`, `VITE_API_BASE_URL` |
+| CORS and frontend | `CORS_ORIGINS`, `VITE_API_BASE_URL`, `FRONTEND_BASE_URL` |
+| Inactivity reminders | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_USE_TLS`, `SMTP_USE_SSL` |
 | Processing | `MAX_UPLOAD_SIZE_MB`, `MAX_PREVIEW_ROWS`, `CHUNK_SIZE_ROWS` |
 
 The configured upload limit is 500 MB, but uploads and Parquet reads are currently buffered in memory. Set a unique secret key of at least 32 characters for production and never commit credentials from `.env`.
+
+Dataset inactivity reminders are sent once after three days without dataset activity. Users can keep a dataset from the Dataset Library or delete it themselves; ignoring the email never deletes data. Configure SMTP to enable notifications. The Celery worker and beat scheduler must both be running for scheduled reminders; Docker Compose includes both services. The task runs daily at 09:00 UTC and can also be run manually with `python -m app.workers.retention_reminders` from the backend directory.
 
 ## Testing
 

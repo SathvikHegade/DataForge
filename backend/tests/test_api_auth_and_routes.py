@@ -22,6 +22,13 @@ def test_datasets_collection_requires_bearer_token():
     assert response.json()["detail"] == "Authentication token required."
 
 
+def test_keep_dataset_requires_bearer_token():
+    response = client.post("/api/v1/datasets/dataset-id/keep")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Authentication token required."
+
+
 def test_visualization_endpoints_require_bearer_token():
     metadata_response = client.get("/api/v1/datasets/dataset/visualizations/metadata")
     chart_response = client.post(

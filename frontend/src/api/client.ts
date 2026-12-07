@@ -134,6 +134,7 @@ export const api = {
   getDatasets: (params?: string) => apiRequest(`/datasets/${params ? `?${params}` : ''}`),
   getDataset: (id: string) => apiRequest(`/datasets/${id}`),
   deleteDataset: (id: string) => apiRequest(`/datasets/${id}`, { method: 'DELETE' }),
+  keepDataset: (id: string) => apiRequest(`/datasets/${id}/keep`, { method: 'POST' }),
   getPreview: (id: string, versionId?: string, page = 1, pageSize = 50) =>
     apiRequest(`/datasets/${id}/preview?page=${page}&page_size=${pageSize}${versionId ? `&version_id=${versionId}` : ''}`),
 

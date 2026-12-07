@@ -51,6 +51,7 @@ class DatasetListItem(BaseModel):
     source_url: Optional[str] = None
     created_at: datetime
     updated_at: datetime
+    retention_reminded_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

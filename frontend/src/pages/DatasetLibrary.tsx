@@ -21,6 +21,7 @@ export const DatasetLibrary: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [keepingId, setKeepingId] = useState<string | null>(null);
 
   const fetchDatasets = async () => {
     setIsLoading(true);
@@ -50,6 +51,18 @@ export const DatasetLibrary: React.FC = () => {
       console.error(err);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleKeep = async (datasetId: string) => {
+    setKeepingId(datasetId);
+    try {
+      await api.keepDataset(datasetId);
+      await fetchDatasets();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setKeepingId(null);
     }
   };
 
@@ -173,6 +186,21 @@ export const DatasetLibrary: React.FC = () => {
                     {d.description || `Original file: ${d.original_filename}`}
                   </p>
                 </Link>
+
+                {d.retention_reminded_at && (
+                  <div className="mt-3 rounded-lg border border-amber-800/60 bg-amber-950/30 p-3">
+                    <p className="text-xs text-amber-200">
+                      This dataset has been inactive for 3 days. It will stay saved unless you delete it.
+                    </p>
+                    <button
+                      onClick={() => handleKeep(d.id)}
+                      disabled={keepingId === d.id}
+                      className="mt-2 text-xs font-semibold text-amber-300 hover:text-amber-200 disabled:opacity-50"
+                    >
+                      {keepingId === d.id ? 'Saving...' : 'Keep this dataset'}
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
                   <div>

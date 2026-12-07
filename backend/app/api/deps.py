@@ -1,4 +1,5 @@
 from typing import Generator, Optional
+from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -58,6 +59,14 @@ def get_user_dataset(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found.")
     if dataset.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied: You do not own this dataset.")
+    now = datetime.now(timezone.utc)
+    last_accessed = dataset.last_accessed_at
+    if last_accessed is None or last_accessed.tzinfo is None:
+        last_accessed = last_accessed.replace(tzinfo=timezone.utc) if last_accessed else None
+    if dataset.retention_reminded_at or last_accessed is None or last_accessed < now - timedelta(minutes=15):
+        dataset.last_accessed_at = now
+        dataset.retention_reminded_at = None
+        db.commit()
     return dataset
 
 def get_user_dataset_version(
