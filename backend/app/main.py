@@ -1,6 +1,6 @@
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
+from sqlalchemy import DateTime, text
 from app.config import settings
 from app.database import engine, Base
 from app.api.routes import api_router
@@ -11,25 +11,27 @@ import app.models # ensure all models are registered
 Base.metadata.create_all(bind=engine)
 
 def _ensure_schema_columns():
-    try:
-        from sqlalchemy import inspect
-        with engine.begin() as conn:
-            inspector = inspect(conn)
-            if "datasets" in inspector.get_table_names():
-                existing_cols = {c["name"] for c in inspector.get_columns("datasets")}
-                if "source" not in existing_cols:
-                    conn.execute(text("ALTER TABLE datasets ADD COLUMN source VARCHAR(32) DEFAULT 'local'"))
-                if "source_url" not in existing_cols:
-                    conn.execute(text("ALTER TABLE datasets ADD COLUMN source_url VARCHAR(512)"))
-                if "last_accessed_at" not in existing_cols:
-                    conn.execute(text("ALTER TABLE datasets ADD COLUMN last_accessed_at DATETIME"))
-                    conn.execute(text("UPDATE datasets SET last_accessed_at = updated_at WHERE last_accessed_at IS NULL"))
-                if "retention_reminded_at" not in existing_cols:
-                    conn.execute(text("ALTER TABLE datasets ADD COLUMN retention_reminded_at DATETIME"))
-                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_datasets_last_accessed_at ON datasets (last_accessed_at)"))
-                conn.execute(text("UPDATE datasets SET last_accessed_at = updated_at WHERE last_accessed_at IS NULL"))
-    except Exception:
-        pass
+    from sqlalchemy import inspect
+
+    with engine.begin() as conn:
+        inspector = inspect(conn)
+        if "datasets" not in inspector.get_table_names():
+            return
+
+        existing_cols = {column["name"] for column in inspector.get_columns("datasets")}
+        if "source" not in existing_cols:
+            conn.execute(text("ALTER TABLE datasets ADD COLUMN source VARCHAR(32) DEFAULT 'local'"))
+        if "source_url" not in existing_cols:
+            conn.execute(text("ALTER TABLE datasets ADD COLUMN source_url VARCHAR(512)"))
+
+        datetime_type = DateTime(timezone=True).compile(dialect=conn.dialect)
+        if "last_accessed_at" not in existing_cols:
+            conn.execute(text(f"ALTER TABLE datasets ADD COLUMN last_accessed_at {datetime_type}"))
+        if "retention_reminded_at" not in existing_cols:
+            conn.execute(text(f"ALTER TABLE datasets ADD COLUMN retention_reminded_at {datetime_type}"))
+
+        conn.execute(text("UPDATE datasets SET last_accessed_at = updated_at WHERE last_accessed_at IS NULL"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_datasets_last_accessed_at ON datasets (last_accessed_at)"))
 
 _ensure_schema_columns()
 

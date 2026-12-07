@@ -6,7 +6,6 @@ import {
   Database,
   GitBranch,
   LayoutGrid,
-  Search,
   ShieldCheck,
   Sparkles,
   Wand2,
@@ -138,18 +137,9 @@ export const LandingPage: React.FC = () => {
                 Home
               </a>
               <a href="#features" className="transition-colors hover:text-[#1C1917]">Features</a>
-              <a href="#platform" className="transition-colors hover:text-[#1C1917]">Platform</a>
-              <a href="#docs" className="transition-colors hover:text-[#1C1917]">Documentation</a>
             </div>
 
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                aria-label="Search"
-                className="hidden h-10 w-10 items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#78716C] transition-colors hover:border-[#E05A2B] hover:text-[#E05A2B] sm:flex"
-              >
-                <Search className="h-4 w-4" />
-              </button>
               <Link
                 to="/register"
                 className="inline-flex items-center justify-center rounded-full bg-[#E05A2B] px-5 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#d6522a]"
