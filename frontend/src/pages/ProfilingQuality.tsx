@@ -159,20 +159,7 @@ export const ProfilingQuality: React.FC = () => {
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Health Score */}
-        <div className="glass-card p-4">
-          <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-            Data Quality Score
-          </div>
-          <div className={`text-2xl font-black ${
-            profile.overall_health_score >= 80 ? 'text-emerald-400' : profile.overall_health_score >= 50 ? 'text-amber-400' : 'text-rose-400'
-          }`}>
-            {profile.overall_health_score}/100
-          </div>
-          <div className="text-[10px] text-slate-500 mt-1">Weighted metric factoring nulls & anomalies</div>
-        </div>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Missing Values */}
         <div className="glass-card p-4">
           <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
