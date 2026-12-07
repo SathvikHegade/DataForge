@@ -8,7 +8,6 @@ import {
   LogOut, 
   User, 
   Layers, 
-  Clock, 
   Sparkles,
   ChevronDown
 } from 'lucide-react';
@@ -83,14 +82,6 @@ export const Navbar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/jobs"
-            className="flex items-center gap-1.5 rounded-lg border border-[#E7E5E4] bg-[#FAF7F2] px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:border-[#E05A2B] hover:text-[#E05A2B]"
-          >
-            <Clock className="h-3.5 w-3.5 text-[#E05A2B]" />
-            <span>Jobs</span>
-          </Link>
-
           {user && (
             <div className="flex items-center gap-3 border-l border-[#E7E5E4] pl-3">
               <div className="flex items-center gap-2 text-sm text-[#1C1917]">

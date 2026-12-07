@@ -4,7 +4,6 @@ import {
   LayoutDashboard, 
   Database, 
   UploadCloud, 
-  Cpu, 
   Settings
 } from 'lucide-react';
 
@@ -13,7 +12,6 @@ export const Sidebar: React.FC = () => {
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/datasets', label: 'Dataset Library', icon: Database },
     { to: '/datasets/upload', label: 'Upload Dataset', icon: UploadCloud },
-    { to: '/jobs', label: 'Job Monitoring', icon: Cpu },
     { to: '/settings', label: 'Settings', icon: Settings },
   ];
 
